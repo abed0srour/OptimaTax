@@ -51,6 +51,11 @@ export function StepResults({
       <div className="space-y-3 lg:sticky lg:top-20 lg:col-span-7">
         <Verdict comparison={comparison} />
         <TaxChart comparison={comparison} />
+        <p className="px-1 text-xs leading-relaxed text-muted-foreground">
+          Educational estimate of how a 501(c)(3) gift may affect your tax — not
+          legal, tax, or financial advice. Results depend on your filing status,
+          IRS and state rules, and the synced or fallback rate data used.
+        </p>
       </div>
 
       <div className="space-y-3 lg:col-span-5">

@@ -380,6 +380,16 @@ function Credits({ taxYear, wide }: { taxYear: TaxYear; wide: boolean }) {
         {taxYear} tax rates · last updated{" "}
         <time dateTime={lastUpdated}>{formatIsoDate(lastUpdated)}</time>
       </p>
+      <p className={cn("mx-auto w-full max-w-xl px-4 pt-3 text-center text-xs leading-relaxed text-muted-foreground sm:px-6 sm:text-left", wide && "lg:max-w-5xl")}>
+        <span className="font-medium text-foreground">Disclaimer:</span>{" "}
+        OptimaTax provides educational estimates of the tax impact of charitable
+        contributions to 501(c)(3) organizations. It is not legal, tax, or
+        financial advice, and no advisory relationship is created. Actual
+        results depend on your filing status, individual circumstances, current
+        IRS and state rules, and the accuracy and timeliness of the rate data
+        (synced or fallback) used. Consult a qualified tax professional before
+        making decisions.
+      </p>
       <div className={cn("mx-auto flex w-full max-w-xl flex-col items-center gap-1 px-4 pt-3 pb-5 text-center text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6 sm:text-left", wide && "lg:max-w-5xl")}>
         <p>
           Built by{" "}
