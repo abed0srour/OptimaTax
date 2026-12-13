@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "update-tax-data": "node scripts/update-tax-data.mjs",
-    "prebuild": "node scripts/update-tax-data.mjs --soft",
+    "update:rates": "node scripts/update-tax-rates.mjs",
+    "prebuild": "node scripts/update-tax-rates.mjs --soft --no-tests",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
