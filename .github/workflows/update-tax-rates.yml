@@ -39,7 +39,8 @@ jobs:
         run: node scripts/update-tax-rates.mjs
 
       - name: Type-check the updated data
-        run: npx tsc --noEmit
+        # next-env.d.ts is gitignored; typegen recreates it (needed for the .png import).
+        run: npx next typegen && npx tsc --noEmit
 
       - name: Open a pull request if changed
         env:
