@@ -1,16 +1,15 @@
 {
   "tax_year": 2026,
-  "last_updated": "2026-08-02",
+  "last_updated": "2026-12-13",
   "source": "IRS Revenue Procedure 2025-32 (published Oct 9, 2025); verified against IRS.gov newsroom release. Social Security wage base per SSA's Oct 2025 announcement.",
   "notes": "All bracket thresholds are TAXABLE income (after standard/itemized deductions), not gross income. Rates apply to income earned Jan 1 - Dec 31, 2026, reported on returns filed in early 2027. Bracket `min` values follow the IRS table convention (one dollar above the previous `max`); the loader in lib/taxData.ts snaps them down to the previous `max` so no dollar falls through a boundary.",
-
   "ordinary_income_tax": {
     "filing_statuses": {
       "single": {
         "name": "Single",
         "standard_deduction": 16100,
         "brackets": [
-          { "rate": 0.10, "min": 0, "max": 12400 },
+          { "rate": 0.1, "min": 0, "max": 12400 },
           { "rate": 0.12, "min": 12401, "max": 50400 },
           { "rate": 0.22, "min": 50401, "max": 105700 },
           { "rate": 0.24, "min": 105701, "max": 201775 },
@@ -23,7 +22,7 @@
         "name": "Married Filing Jointly",
         "standard_deduction": 32200,
         "brackets": [
-          { "rate": 0.10, "min": 0, "max": 24800 },
+          { "rate": 0.1, "min": 0, "max": 24800 },
           { "rate": 0.12, "min": 24801, "max": 100800 },
           { "rate": 0.22, "min": 100801, "max": 211400 },
           { "rate": 0.24, "min": 211401, "max": 403550 },
@@ -36,11 +35,11 @@
         "name": "Head of Household",
         "standard_deduction": 24150,
         "brackets": [
-          { "rate": 0.10, "min": 0, "max": 17700 },
+          { "rate": 0.1, "min": 0, "max": 17700 },
           { "rate": 0.12, "min": 17701, "max": 67450 },
           { "rate": 0.22, "min": 67451, "max": 105700 },
-          { "rate": 0.24, "min": 105701, "max": 201775 },
-          { "rate": 0.32, "min": 201776, "max": 256200 },
+          { "rate": 0.24, "min": 105701, "max": 201750 },
+          { "rate": 0.32, "min": 201751, "max": 256200 },
           { "rate": 0.35, "min": 256201, "max": 640600 },
           { "rate": 0.37, "min": 640601, "max": null }
         ]
@@ -49,7 +48,7 @@
         "name": "Married Filing Separately",
         "standard_deduction": 16100,
         "brackets": [
-          { "rate": 0.10, "min": 0, "max": 12400 },
+          { "rate": 0.1, "min": 0, "max": 12400 },
           { "rate": 0.12, "min": 12401, "max": 50400 },
           { "rate": 0.22, "min": 50401, "max": 105700 },
           { "rate": 0.24, "min": 105701, "max": 201775 },
@@ -60,41 +59,39 @@
       }
     }
   },
-
   "long_term_capital_gains_and_qualified_dividends": {
     "notes": "Applies to assets held more than 1 year and to qualified dividends. Thresholds are taxable income (ordinary income + gains, after deductions), stacked on top of ordinary income. Short-term gains are taxed at ordinary income rates above, not these rates. Collectibles (28%) and unrecaptured Sec. 1250 real estate depreciation recapture (25%) are separate rates not covered here.",
     "filing_statuses": {
       "single": {
         "brackets": [
-          { "rate": 0.00, "min": 0, "max": 49450 },
+          { "rate": 0, "min": 0, "max": 49450 },
           { "rate": 0.15, "min": 49451, "max": 545500 },
-          { "rate": 0.20, "min": 545501, "max": null }
+          { "rate": 0.2, "min": 545501, "max": null }
         ]
       },
       "married_joint": {
         "brackets": [
-          { "rate": 0.00, "min": 0, "max": 98900 },
+          { "rate": 0, "min": 0, "max": 98900 },
           { "rate": 0.15, "min": 98901, "max": 613700 },
-          { "rate": 0.20, "min": 613701, "max": null }
+          { "rate": 0.2, "min": 613701, "max": null }
         ]
       },
       "head_of_household": {
         "brackets": [
-          { "rate": 0.00, "min": 0, "max": 66200 },
+          { "rate": 0, "min": 0, "max": 66200 },
           { "rate": 0.15, "min": 66201, "max": 579600 },
-          { "rate": 0.20, "min": 579601, "max": null }
+          { "rate": 0.2, "min": 579601, "max": null }
         ]
       },
       "married_separate": {
         "brackets": [
-          { "rate": 0.00, "min": 0, "max": 49450 },
+          { "rate": 0, "min": 0, "max": 49450 },
           { "rate": 0.15, "min": 49451, "max": 306850 },
-          { "rate": 0.20, "min": 306851, "max": null }
+          { "rate": 0.2, "min": 306851, "max": null }
         ]
       }
     }
   },
-
   "net_investment_income_tax": {
     "name": "Net Investment Income Tax (NIIT)",
     "rate": 0.038,
@@ -106,7 +103,6 @@
       "married_separate": 125000
     }
   },
-
   "additional_medicare_tax": {
     "name": "Additional Medicare Tax",
     "rate": 0.009,
@@ -118,12 +114,10 @@
       "married_separate": 125000
     }
   },
-
   "personal_exemption": {
     "amount": 0,
     "notes": "Eliminated by the Tax Cuts and Jobs Act (2017) and made permanent at $0 by the One Big Beautiful Bill Act (OBBBA)."
   },
-
   "self_employment_tax": {
     "name": "Self-Employment Tax (SECA)",
     "notes": "IRC 1401/1402. Charged on `net_earnings_factor` of net self-employment profit. The Social Security portion is capped at `social_security_wage_base`, and W-2 wages consume that cap first; the Medicare portion is uncapped. Half the resulting tax is deductible above the line under IRC 164(f). No tax is due if net earnings fall below `minimum_net_earnings`.",
@@ -133,14 +127,12 @@
     "social_security_wage_base": 184500,
     "minimum_net_earnings": 400
   },
-
   "fica_employee": {
     "name": "FICA (employee share)",
     "notes": "Withheld from W-2 wages under IRC 3101. The employer pays a matching share, which is not the employee's cost and is not counted here. Social Security stops at the same wage base as SECA.",
     "social_security_rate": 0.062,
     "medicare_rate": 0.0145
   },
-
   "social_security_benefits": {
     "name": "Taxability of Social Security benefits",
     "notes": "IRC 86. Provisional income = AGI excluding benefits + tax-exempt interest + half the benefits. Below `base_amounts`, nothing is taxable. Between the two thresholds, the taxable share tops out at 50%. Above `adjusted_base_amounts` it tops out at 85%, computed as 85% of the overage plus the lesser of `adjustment_amounts` or half the benefits. None of these figures has ever been indexed — they are fixed at their 1983/1993 values. `married_separate` carries $0 because IRC 86(c)(1)(C) zeroes the base for a spouse who lived with their partner at any point in the year; a separated filer living apart all year gets the single amounts instead, which this calculator does not model.",
@@ -165,7 +157,6 @@
     "lower_tier_rate": 0.5,
     "upper_tier_rate": 0.85
   },
-
   "child_tax_credit": {
     "name": "Child Tax Credit",
     "notes": "IRC 24 as amended by OBBBA, per Rev. Proc. 2025-32. Non-refundable against income tax; up to `refundable_limit` per child can be refundable as the Additional Child Tax Credit, which this calculator does NOT pay out — it only reduces tax to zero. Reduced by `phaseout_per` for each `phaseout_step` of MAGI (or fraction of one) above the threshold. `other_dependent_credit` covers dependents who are not qualifying children and is never refundable.",
@@ -181,13 +172,11 @@
       "married_separate": 200000
     }
   },
-
   "charitable_deduction_limits": {
     "notes": "IRC 170(b)(1)(A) — cash gifts to 501(c)(3) public charities are deductible up to this share of AGI, a ceiling OBBBA made permanent. Excess carries forward up to five years. `agi_floor` is OBBBA's new floor on itemized charitable deductions (IRC 170(b)(1)(I)), effective for tax years beginning after Dec 31, 2025: only the part of the gift above this share of AGI is deductible. The 35% cap on the value of itemized deductions, effective the same year, is `itemized_deduction_limit`.",
     "cash_public_charity_agi_limit": 0.6,
     "agi_floor": 0.005
   },
-
   "itemized_deduction_limit": {
     "name": "Limitation on itemized deductions",
     "notes": "IRC 68 as rewritten by OBBBA, effective for tax years beginning after Dec 31, 2025. Itemized deductions are reduced by (top rate - `benefit_rate_cap`) / top rate — 2/37 — of the lesser of the itemized deductions or the taxable income, figured before this reduction and with the itemized deductions added back, above the start of the 37% bracket. A dollar deducted against 37% income therefore saves 35 cents. Applied after every other limit, including the charitable ceiling and floor. Covers all itemized deductions, not only the gift.",
