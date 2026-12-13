@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface Choice<T extends string> {
@@ -49,33 +50,38 @@ export function ChoiceGroup<T extends string>({
               aria-checked={selected}
               onClick={() => onChange(choice.value)}
               className={cn(
-                "flex min-h-12 items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-colors outline-none",
+                "flex min-h-14 items-center gap-3.5 rounded-2xl border bg-card px-4 py-3 text-left transition-[border-color,box-shadow,transform] duration-150 ease-out outline-none active:scale-[0.99]",
                 "focus-visible:ring-3 focus-visible:ring-ring/50",
                 selected
-                  ? "border-foreground bg-foreground/3"
-                  : "border-border hover:border-foreground/30",
+                  ? "border-foreground ring-1 ring-foreground"
+                  : "border-input hover:border-foreground/40",
               )}
             >
-              <span className="grid min-w-0 gap-0.5">
-                <span className="text-[0.95rem] leading-snug font-medium">
-                  {choice.label}
-                </span>
-                {choice.detail ? (
-                  <span className="text-[0.8rem] leading-snug text-muted-foreground">
-                    {choice.detail}
-                  </span>
-                ) : null}
-              </span>
-
               <span
                 aria-hidden
                 className={cn(
-                  "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
-                  selected ? "border-foreground" : "border-input",
+                  "flex size-[1.375rem] shrink-0 items-center justify-center rounded-full border transition-colors",
+                  selected
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-input bg-card",
                 )}
               >
-                {selected ? (
-                  <span className="size-2.5 rounded-full bg-foreground" />
+                {selected ? <Check className="size-3.5" strokeWidth={3} /> : null}
+              </span>
+
+              <span className="grid min-w-0 gap-0.5">
+                <span
+                  className={cn(
+                    "text-base leading-snug",
+                    selected ? "font-semibold" : "font-medium",
+                  )}
+                >
+                  {choice.label}
+                </span>
+                {choice.detail ? (
+                  <span className="text-[0.8125rem] leading-snug text-muted-foreground">
+                    {choice.detail}
+                  </span>
                 ) : null}
               </span>
             </button>

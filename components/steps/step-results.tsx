@@ -46,9 +46,14 @@ export function StepResults({
   const stateYearDiffers = stateTaxYear !== taxYear && stateEntry.tax_type !== "none";
 
   return (
-    <div className="animate-step-in space-y-3">
-      <Verdict comparison={comparison} />
+    <div className="animate-step-in grid gap-3 lg:grid-cols-12 lg:items-start lg:gap-6">
+      {/* Decision: the saving and the two bars. Stays in view while the right column scrolls. */}
+      <div className="space-y-3 lg:sticky lg:top-20 lg:col-span-7">
+        <Verdict comparison={comparison} />
+        <TaxChart comparison={comparison} />
+      </div>
 
+      <div className="space-y-3 lg:col-span-5">
       {donationCarryforward > 0 ||
       stateNoDeduction ||
       charitableFloorAmount > 0 ||
@@ -93,8 +98,6 @@ export function StepResults({
         </div>
       ) : null}
 
-      <TaxChart comparison={comparison} />
-
       {khums.obligation > 0 ? (
         <KhumsCoverage khums={khums} donation={donationEntered} />
       ) : null}
@@ -134,6 +137,7 @@ export function StepResults({
           <RotateCcw data-icon="inline-start" />
           Start over
         </Button>
+      </div>
       </div>
     </div>
   );

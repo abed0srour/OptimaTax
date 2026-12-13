@@ -4,17 +4,16 @@ import { cn } from "@/lib/utils";
 
 export interface StepMeta {
   id: string;
-  /** One or two words, shown under the stepper's segments. */
+  /** One or two words, named beside the step count. */
   short: string;
   /** The question the step asks, shown on the sheet itself. */
   title: string;
 }
 
 /**
- * Five segments, one per step — the same shape on every screen. Labels sit
- * under the segments from `sm` up; phones get a single "Step 2 of 5" line
- * instead, since five labels cannot share a 320px row. Steps already visited
- * stay clickable so a wrong answer is one tap away; steps ahead are inert.
+ * "Step 2 of 4 · Income" over one segment per step, the same on every screen
+ * and every width. Steps already visited stay clickable so a wrong answer is
+ * one tap away; steps ahead are inert.
  */
 export function Stepper({
   steps,
@@ -29,12 +28,9 @@ export function Stepper({
 }) {
   return (
     <nav aria-label="Progress">
-      <p className="flex items-baseline gap-2 text-xs sm:hidden">
+      <p className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
         <span className="tnum font-medium text-muted-foreground">
           Step {current + 1} of {steps.length}
-        </span>
-        <span aria-hidden className="text-muted-foreground/50">
-          ·
         </span>
         <span className="truncate font-semibold">{steps[current].short}</span>
       </p>
@@ -54,31 +50,19 @@ export function Stepper({
                 aria-current={active ? "step" : undefined}
                 aria-label={`Step ${index + 1}: ${step.short}`}
                 className={cn(
-                  // Tall hit area on phones; the visible bar stays a hairline.
-                  "group block w-full rounded-md py-3.5 text-left outline-none sm:py-1.5",
+                  // Tall hit area; the visible bar stays a hairline.
+                  "group block w-full rounded-md py-3 outline-none",
                   "focus-visible:ring-3 focus-visible:ring-ring/50",
                   reachable ? "cursor-pointer" : "cursor-default",
                 )}
               >
                 <span
                   className={cn(
-                    "block h-1 rounded-full transition-colors duration-300",
+                    "block h-1 rounded-full transition-colors duration-200",
                     reached ? "bg-foreground" : "bg-border",
                     reachable && !reached && "bg-foreground/25 group-hover:bg-foreground/40",
                   )}
                 />
-                <span
-                  className={cn(
-                    "mt-2 hidden truncate text-xs transition-colors sm:block",
-                    active
-                      ? "font-semibold text-foreground"
-                      : reachable
-                        ? "text-muted-foreground group-hover:text-foreground"
-                        : "text-muted-foreground/60",
-                  )}
-                >
-                  {step.short}
-                </span>
               </button>
             </li>
           );

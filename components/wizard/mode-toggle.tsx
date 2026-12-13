@@ -9,7 +9,11 @@ const MODES: { value: WizardMode; label: string; detail: string }[] = [
   { value: "detailed", label: "Detailed", detail: "5 steps, itemized" },
 ];
 
-/** Segmented switch between the quick estimate and the full wizard. */
+/**
+ * Two full-width tabs under the header: the first choice a visitor makes, so
+ * it reads as navigation and is easy to hit with a thumb. Still a radio group
+ * underneath — one tab stop, arrow keys move the selection.
+ */
 export function ModeToggle({
   value,
   onChange,
@@ -21,7 +25,7 @@ export function ModeToggle({
     <div
       role="radiogroup"
       aria-label="Calculator mode"
-      className="grid grid-cols-2 gap-1 rounded-full border border-border bg-card p-1"
+      className="grid grid-cols-2 border-b border-border"
     >
       {MODES.map((mode) => {
         const selected = mode.value === value;
@@ -32,26 +36,18 @@ export function ModeToggle({
             type="button"
             role="radio"
             aria-checked={selected}
+            aria-label={`${mode.label}, ${mode.detail}`}
             onClick={() => onChange(mode.value)}
             className={cn(
-              "grid min-h-12 gap-0.5 rounded-full px-3 py-2 text-center transition-colors outline-none",
-              "focus-visible:ring-3 focus-visible:ring-ring/50",
+              "h-12 px-3 text-[0.95rem] transition-colors duration-150 outline-none",
+              "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+              "-mb-px border-b-2",
               selected
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:text-foreground",
+                ? "border-foreground font-semibold text-foreground"
+                : "border-transparent font-medium text-muted-foreground hover:text-foreground",
             )}
           >
-            <span className="text-[0.95rem] leading-none font-medium">
-              {mode.label}
-            </span>
-            <span
-              className={cn(
-                "text-[0.75rem] leading-none",
-                selected ? "text-background/70" : "text-muted-foreground",
-              )}
-            >
-              {mode.detail}
-            </span>
+            {mode.label}
           </button>
         );
       })}

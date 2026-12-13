@@ -18,6 +18,7 @@ import { ModeToggle, type WizardMode } from "@/components/wizard/mode-toggle";
 import { Stepper, type StepMeta } from "@/components/wizard/stepper";
 import { TaxYearToggle } from "@/components/wizard/tax-year-toggle";
 import { formatIsoDate, parseMoney, toMoneyInput } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   buildComparison,
   calculateNetProfit,
@@ -218,16 +219,26 @@ export default function Home() {
     }
   }
 
+  const onResults =
+    (mode === "quick" && quickStep === QUICK_STEPS.length - 1) ||
+    (mode === "detailed" && step === STEPS.length - 1);
+
   return (
     <div className="flex min-h-full flex-col">
-      <Header taxYear={taxYear} onTaxYearChange={setTaxYear} />
+      <Header taxYear={taxYear} onTaxYearChange={setTaxYear} wide={onResults} />
 
-      <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-4 pb-10 sm:px-6 sm:pt-8 sm:pb-16">
-        <div className="mb-4 sm:mb-5">
+      <main
+        className={cn(
+          "mx-auto w-full max-w-xl flex-1 px-4 pt-4 pb-10 sm:px-6 sm:pt-8 sm:pb-16",
+          // Results get two columns on a wide screen, so the page widens to fit them.
+          onResults && "lg:max-w-5xl",
+        )}
+      >
+        <div className="mb-3 sm:mb-4">
           <ModeToggle value={mode} onChange={setMode} />
         </div>
 
-        <div className="mb-5 sm:mb-6">
+        <div className="mb-4 sm:mb-5">
           {mode === "quick" ? (
             <Stepper
               steps={QUICK_STEPS}
@@ -351,7 +362,7 @@ export default function Home() {
         ) : null}
       </main>
 
-      <Credits taxYear={taxYear} />
+      <Credits taxYear={taxYear} wide={onResults} />
     </div>
   );
 }
@@ -360,16 +371,16 @@ export default function Home() {
  * When the selected year's rates last changed, then who built this. The credit
  * line stacks on a phone and sits on one line from `sm` up.
  */
-function Credits({ taxYear }: { taxYear: TaxYear }) {
+function Credits({ taxYear, wide }: { taxYear: TaxYear; wide: boolean }) {
   const lastUpdated = getFederalTax(taxYear).last_updated;
 
   return (
     <footer className="border-t border-border/70 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-      <p className="tnum mx-auto w-full max-w-xl px-4 pt-5 text-center text-xs text-muted-foreground sm:px-6 sm:text-left">
+      <p className={cn("tnum mx-auto w-full max-w-xl px-4 pt-5 text-center text-xs text-muted-foreground sm:px-6 sm:text-left", wide && "lg:max-w-5xl")}>
         {taxYear} tax rates · last updated{" "}
         <time dateTime={lastUpdated}>{formatIsoDate(lastUpdated)}</time>
       </p>
-      <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-1 px-4 pt-3 pb-5 text-center text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6 sm:text-left">
+      <div className={cn("mx-auto flex w-full max-w-xl flex-col items-center gap-1 px-4 pt-3 pb-5 text-center text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6 sm:text-left", wide && "lg:max-w-5xl")}>
         <p>
           Built by{" "}
           <span className="font-medium text-foreground">Abedallatif Srour</span>
@@ -395,13 +406,15 @@ function Credits({ taxYear }: { taxYear: TaxYear }) {
 function Header({
   taxYear,
   onTaxYearChange,
+  wide,
 }: {
   taxYear: TaxYear;
   onTaxYearChange: (year: TaxYear) => void;
+  wide: boolean;
 }) {
   return (
     <header className="sticky top-0 z-20 border-b border-border/70 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className={cn("mx-auto flex h-14 w-full max-w-xl items-center justify-between gap-3 px-4 sm:px-6", wide && "lg:max-w-5xl")}>
         <div className="flex min-w-0 items-center gap-2">
           <Image
             src={logo}

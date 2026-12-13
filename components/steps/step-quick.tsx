@@ -101,6 +101,7 @@ export function StepQuickIncome({
         value={agiText}
         onChange={onAgiChange}
         placeholder="85,000"
+        hint="Your total income after adjustments. On Form 1040 it is line 11."
       />
 
       <Disclosure
@@ -167,12 +168,16 @@ export function StepQuickGift({
       subtitle="Who it goes to decides how much you can deduct."
       footer={<StepNav onBack={onBack} onNext={onNext} nextLabel="See results" />}
     >
-      <MoneyField
-        label="Gift or khums amount"
-        value={donationText}
-        onChange={onDonationChange}
-        tone="give"
-      />
+      {/* The limit read-out sits right under the amount, so it stays in view above the phone keyboard. */}
+      <div className="space-y-3">
+        <MoneyField
+          label="Gift or khums amount"
+          value={donationText}
+          onChange={onDonationChange}
+          tone="give"
+        />
+        <LimitFeedback agi={agi} donation={donation} limit={limit} />
+      </div>
 
       <ChoiceGroup<CharityType>
         label="Who receives it"
@@ -198,21 +203,17 @@ export function StepQuickGift({
         ]}
       />
 
-      <div className="space-y-4">
-        <LimitFeedback agi={agi} donation={donation} limit={limit} />
-
-        <p
-          role="note"
-          className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground"
-        >
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-note-ink" />
-          <span>
-            In general, US churches and mosques are public charities, but
-            verify the foundation&apos;s official IRS classification. Your
-            deduction is capped based on your selection.
-          </span>
-        </p>
-      </div>
+      <p
+        role="note"
+        className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground"
+      >
+        <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-note-ink" />
+        <span>
+          In general, US churches and mosques are public charities, but
+          verify the foundation&apos;s official IRS classification. Your
+          deduction is capped based on your selection.
+        </span>
+      </p>
     </StepCard>
   );
 }
@@ -229,36 +230,41 @@ function LimitFeedback({
 }) {
   const over = limit.carryforward > 0;
   const judged = agi > 0 && donation > 0;
+  const rate = formatPercent(limit.rate, 0);
 
   return (
     <div
       aria-live="polite"
       className={cn(
-        "rounded-2xl px-4 py-3",
-        judged ? (over ? "bg-tax-soft" : "bg-keep-soft") : "bg-muted",
+        "rounded-2xl px-4 py-3 text-sm leading-snug",
+        judged ? (over ? "bg-tax-soft text-tax-ink" : "bg-keep-soft text-keep-ink") : "bg-muted text-muted-foreground",
       )}
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="min-w-0 text-sm text-muted-foreground">
-          Deduction ceiling · {formatPercent(limit.rate, 0)} of AGI
+      {!judged ? (
+        <p>
+          You can deduct up to{" "}
+          <b className="tnum font-semibold">{agi > 0 ? formatCurrency(limit.ceiling) : "—"}</b>{" "}
+          a year ({rate} of your income, AGI).
         </p>
-        <p className="tnum shrink-0 font-semibold whitespace-nowrap">
-          {agi > 0 ? formatCurrency(limit.ceiling) : "—"}
+      ) : over ? (
+        <>
+          <p>
+            You can deduct <b className="tnum font-semibold">{formatCurrency(limit.deductible)}</b>{" "}
+            this year. That is your limit: {rate} of your income.
+          </p>
+          <p className="mt-1">
+            The other{" "}
+            <b className="tnum font-semibold">{formatCurrency(limit.carryforward)}</b>{" "}
+            carries forward and can be deducted over the next five years.
+          </p>
+        </>
+      ) : (
+        <p>
+          You can deduct <b className="tnum font-semibold">{formatCurrency(limit.deductible)}</b>{" "}
+          this year. It is within your limit of{" "}
+          <span className="tnum">{formatCurrency(limit.ceiling)}</span> ({rate} of your income).
         </p>
-      </div>
-
-      {judged ? (
-        <p
-          className={cn(
-            "mt-1 text-sm leading-snug",
-            over ? "text-tax-ink" : "text-keep-ink",
-          )}
-        >
-          {over
-            ? `${formatCurrency(limit.carryforward)} over the limit — that part carries forward up to five years.`
-            : "Your gift is within the limit."}
-        </p>
-      ) : null}
+      )}
     </div>
   );
 }

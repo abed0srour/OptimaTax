@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,10 @@ export function MoneyField({
   tone = "default",
   size = "lg",
   disabled = false,
+  hint,
 }: {
+  /** One line of help under the field, tied to it for screen readers. */
+  hint?: ReactNode;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -62,7 +65,7 @@ export function MoneyField({
           aria-hidden
           className={cn(
             "pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-medium text-muted-foreground",
-            large ? "text-xl" : "text-base",
+            large ? "text-2xl" : "text-base",
           )}
         >
           $
@@ -77,15 +80,23 @@ export function MoneyField({
           placeholder={placeholder}
           onChange={(event) => onChange(formatMoneyInput(event.target.value))}
           disabled={disabled}
+          aria-describedby={hint ? `${id}-hint` : undefined}
           className={cn(
             "tnum rounded-2xl bg-card font-semibold tracking-tight",
             "placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/60",
-            "focus-visible:border-foreground focus-visible:ring-foreground/10",
-            large ? "h-14 pl-9 text-xl md:text-xl" : "h-12 pl-8 text-base md:text-base",
+            "focus-visible:border-foreground focus-visible:ring-4 focus-visible:ring-keep/25",
+            large
+              ? "h-16 pl-10 text-[1.75rem] md:text-[1.75rem]"
+              : "h-14 pl-8 text-base md:text-base",
             tone === "give" && "focus-visible:border-give focus-visible:ring-give/20",
           )}
         />
       </div>
+      {hint ? (
+        <p id={`${id}-hint`} className="text-[0.8125rem] leading-snug text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
