@@ -38,8 +38,22 @@ export const TAX_YEARS = (Object.keys(FEDERAL_TAX).map(Number) as TaxYear[]).sor
   (a, b) => a - b,
 );
 
+/**
+ * The years offered in the header switch. 2025 data stays on file (state
+ * schedules still fall back to it), but it is no longer a choice.
+ */
+export const OFFERED_TAX_YEARS: TaxYear[] = TAX_YEARS.filter((year) => year !== 2025);
+
 /** The newest year on file — what the calculator opens on. */
 export const DEFAULT_TAX_YEAR: TaxYear = TAX_YEARS[TAX_YEARS.length - 1];
+
+/** The committed JSON for a year, as shipped: the guaranteed fallback for /api/tax-rates. */
+export function getBundledRates(year: TaxYear): {
+  federal: FederalTaxData;
+  states: StateTaxData;
+} {
+  return { federal: FEDERAL_TAX[year], states: STATE_TAX[year] };
+}
 
 export function getFederalTax(year: TaxYear): FederalTaxData {
   return FEDERAL_TAX[year];
