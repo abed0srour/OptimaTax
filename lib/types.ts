@@ -34,7 +34,7 @@ export interface Bracket {
 
 export interface FederalTaxData {
   tax_year: number;
-  /** ISO date (YYYY-MM-DD) the figures last changed; stamped by scripts/update-tax-data.mjs. */
+  /** ISO date (YYYY-MM-DD) the figures last changed; stamped by scripts/update-tax-rates.mjs. */
   last_updated: string;
   source: string;
   notes: string;

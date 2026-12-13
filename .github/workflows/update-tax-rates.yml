@@ -1,0 +1,79 @@
+name: Update tax rates
+
+on:
+  schedule:
+    # Mondays at 14:00 UTC.
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+# Pushes a branch and opens a PR. Requires Settings > Actions > General >
+# "Allow GitHub Actions to create and approve pull requests".
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-tax-rates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Fetch, validate and test new rates
+        env:
+          API_NINJAS_KEY: ${{ secrets.API_NINJAS_KEY }}
+          # Optional key-less fallback (repository variable, not a secret).
+          TAX_DATA_SOURCE_URL: ${{ vars.TAX_DATA_SOURCE_URL }}
+        # Writes the data files only on change, runs Vitest, and restores the
+        # old files if the tests fail.
+        run: node scripts/update-tax-rates.mjs
+
+      - name: Type-check the updated data
+        run: npx tsc --noEmit
+
+      - name: Open a pull request if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: chore/update-tax-rates
+        run: |
+          if [ -z "$(git status --porcelain -- data)" ]; then
+            echo "Rates unchanged; no PR needed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data
+          git commit -m "chore: update tax rates"
+          # Reuse one branch: a later run refreshes the open PR instead of adding another.
+          git push --force origin "$BRANCH"
+
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            echo "A PR for $BRANCH is already open; branch updated."
+            exit 0
+          fi
+
+          {
+            echo "Automated update of the inflation-indexed figures in \`data/\`."
+            echo
+            cat .rate-sync-report.md
+            echo
+            echo "Validated by \`scripts/update-tax-rates.mjs\` (drift guard, bracket checks, test suite) and \`tsc --noEmit\`. **Review the brackets and deductions against the official sources before merging.**"
+          } > pr-body.md
+
+          gh pr create \
+            --base "${{ github.event.repository.default_branch }}" \
+            --head "$BRANCH" \
+            --title "Update tax rates" \
+            --body-file pr-body.md

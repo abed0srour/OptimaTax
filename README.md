@@ -142,7 +142,7 @@ Each `federal_tax_<year>.json` nests each filing status under `ordinary_income_t
 
 The **2025 | 2026** switch in the header picks which year's figures the engine applies. It sits above the answers: switching recomputes both flows from the same inputs, and *Start over* leaves it alone. Every function in `lib/tax.ts` that reads federal figures takes the year, and `CalculatorInput.taxYear` carries it into `buildComparison`.
 
-[lib/taxData.ts](lib/taxData.ts) maps each year to its data files. To add a year: commit `data/federal_tax_<year>.json` (`npm run update-tax-data` writes it, seeded from the newest year), commit a matching `data/state_tax_<year>.json` (by hand — the update script covers federal figures only), add the year to `TaxYear` in [lib/types.ts](lib/types.ts), to `FEDERAL_TAX` and `STATE_TAX` in `lib/taxData.ts`, and to [lib/federalTaxData.check.ts](lib/federalTaxData.check.ts). The newest year is the default.
+[lib/taxData.ts](lib/taxData.ts) maps each year to its data files. To add a year: commit `data/federal_tax_<year>.json` and a matching `data/state_tax_<year>.json` by hand (`npm run update:rates` only refreshes a year that is already on file), add the year to `TaxYear` in [lib/types.ts](lib/types.ts), to `FEDERAL_TAX` and `STATE_TAX` in `lib/taxData.ts`, and to [lib/federalTaxData.check.ts](lib/federalTaxData.check.ts). The newest year is the default.
 
 Each year has its own state file too. Should a year ever lack one, `STATE_TAX` can point it at another year's file; the results screen then names the year of the state schedules actually used.
 
@@ -238,3 +238,12 @@ This is an educational estimator, not tax or religious advice.
 - **Khums rulings vary by school and marja'.** The tool computes the common 1/5 of annual surplus. It does not rule on whether a given 501(c)(3) is a valid recipient of sahm al-imam or sahm al-sada — that is a question for your marja', and under many rulings a US charity is *not* a valid recipient of the imam's share.
 
 Confirm anything consequential with a qualified CPA.
+
+## Keeping rates current
+
+`npm run update:rates` pulls the latest federal and state figures from the [API Ninjas Income Tax API](https://api-ninjas.com/api/incometax) (`GET /v2/incometax`) into `data/`. It writes only when something changed, runs the test suite, and restores the old files if the tests fail. It updates inflation-indexed figures only: federal ordinary brackets and standard deductions, and each state's brackets, flat rate and single-filer standard deduction. Statutory rules (charitable floor and cap, NIIT, credits, state charity flags) are never overwritten.
+
+- **Key:** set `API_NINJAS_KEY` (see `.env.example`). Without it, or when the API is rate-limited, the script falls back to the old key-less source (`TAX_DATA_SOURCE_URL`, federal only), and otherwise keeps the committed files. A free plan returns no states; federal still updates and local states are kept.
+- **Guards:** a bracket or deduction that moves more than 15% year over year, a malformed table, or an implausible headline figure is rejected. Rate changes are flagged for review in the PR.
+- **Weekly PR:** `.github/workflows/update-tax-rates.yml` runs on Mondays (and on demand) with the `API_NINJAS_KEY` repository secret and opens a pull request when rates change.
+- **`/api/tax-rates`:** a server route that returns the merged rates with `source: "api-ninjas" | "local-json"`, cached for 24 hours. The calculator still reads the bundled JSON directly.
