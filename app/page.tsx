@@ -16,7 +16,9 @@ import { StepResults } from "@/components/steps/step-results";
 import { StepTax } from "@/components/steps/step-tax";
 import { ModeToggle, type WizardMode } from "@/components/wizard/mode-toggle";
 import { Stepper, type StepMeta } from "@/components/wizard/stepper";
+import { DisclaimerModal } from "@/components/wizard/disclaimer-modal";
 import { TaxYearToggle } from "@/components/wizard/tax-year-toggle";
+import { useDisclaimerAck } from "@/lib/disclaimer";
 import { formatIsoDate, parseMoney, toMoneyInput } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -72,6 +74,8 @@ export default function Home() {
   // Like the mode, the year sits above the answers: switching it recomputes
   // both flows from the same inputs, and Start over leaves it alone.
   const [taxYear, setTaxYear] = useState<TaxYear>(DEFAULT_TAX_YEAR);
+  const { acknowledged, acknowledge } = useDisclaimerAck();
+  const [reviewing, setReviewing] = useState(false);
   const [step, setStep] = useState(0);
   const [furthest, setFurthest] = useState(0);
 
@@ -362,7 +366,20 @@ export default function Home() {
         ) : null}
       </main>
 
-      <Credits taxYear={taxYear} wide={onResults} />
+      <Credits
+        taxYear={taxYear}
+        wide={onResults}
+        onViewDisclaimer={() => setReviewing(true)}
+      />
+      <DisclaimerModal
+        open={!acknowledged || reviewing}
+        required={!acknowledged}
+        onAgree={() => {
+          acknowledge();
+          setReviewing(false);
+        }}
+        onClose={() => setReviewing(false)}
+      />
     </div>
   );
 }
@@ -371,7 +388,15 @@ export default function Home() {
  * When the selected year's rates last changed, then who built this. The credit
  * line stacks on a phone and sits on one line from `sm` up.
  */
-function Credits({ taxYear, wide }: { taxYear: TaxYear; wide: boolean }) {
+function Credits({
+  taxYear,
+  wide,
+  onViewDisclaimer,
+}: {
+  taxYear: TaxYear;
+  wide: boolean;
+  onViewDisclaimer: () => void;
+}) {
   const lastUpdated = getFederalTax(taxYear).last_updated;
 
   return (
@@ -388,7 +413,14 @@ function Credits({ taxYear, wide }: { taxYear: TaxYear; wide: boolean }) {
         results depend on your filing status, individual circumstances, current
         IRS and state rules, and the accuracy and timeliness of the rate data
         (synced or fallback) used. Consult a qualified tax professional before
-        making decisions.
+        making decisions.{" "}
+        <button
+          type="button"
+          onClick={onViewDisclaimer}
+          className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          View notice
+        </button>
       </p>
       <div className={cn("mx-auto flex w-full max-w-xl flex-col items-center gap-1 px-4 pt-3 pb-5 text-center text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6 sm:text-left", wide && "lg:max-w-5xl")}>
         <p>
